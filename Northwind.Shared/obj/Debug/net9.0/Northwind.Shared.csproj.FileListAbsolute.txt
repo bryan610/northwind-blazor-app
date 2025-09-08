@@ -1,0 +1,11 @@
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\bin\Debug\net9.0\Northwind.Shared.deps.json
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\bin\Debug\net9.0\Northwind.Shared.dll
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\bin\Debug\net9.0\Northwind.Shared.pdb
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net9.0\Northwind.Shared.GeneratedMSBuildEditorConfig.editorconfig
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net9.0\Northwind.Shared.AssemblyInfoInputs.cache
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net9.0\Northwind.Shared.AssemblyInfo.cs
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net9.0\Northwind.Shared.csproj.CoreCompileInputs.cache
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net9.0\Northwind.Shared.dll
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net9.0\refint\Northwind.Shared.dll
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net9.0\Northwind.Shared.pdb
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net9.0\ref\Northwind.Shared.dll
