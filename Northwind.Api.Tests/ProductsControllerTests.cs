@@ -25,7 +25,7 @@ namespace Northwind.Api.Tests
             response.EnsureSuccessStatusCode();
             var products = await response.Content.ReadFromJsonAsync<List<ProductDto>>();
             Assert.NotNull(products);
-            Assert.True(products.Count >= 0);
+            Assert.True(products.Count > 0, "Expected at least one product row returned.");
         }
 
         [Fact]

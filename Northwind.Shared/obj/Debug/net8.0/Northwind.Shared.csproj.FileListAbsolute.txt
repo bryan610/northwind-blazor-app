@@ -9,3 +9,4 @@ C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net8.0\Northw
 C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net8.0\refint\Northwind.Shared.dll
 C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net8.0\Northwind.Shared.pdb
 C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net8.0\ref\Northwind.Shared.dll
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Shared\obj\Debug\net8.0\Northwind.Shared.sourcelink.json

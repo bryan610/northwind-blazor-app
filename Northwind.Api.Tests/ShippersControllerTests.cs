@@ -25,7 +25,7 @@ namespace Northwind.Api.Tests
             response.EnsureSuccessStatusCode();
             var shippers = await response.Content.ReadFromJsonAsync<List<ShipperDto>>();
             Assert.NotNull(shippers);
-            Assert.True(shippers.Count >= 0);
+            Assert.True(shippers.Count > 0, "Expected at least one shipper row returned.");
         }
 
         [Fact]

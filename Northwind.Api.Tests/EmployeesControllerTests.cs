@@ -25,7 +25,7 @@ namespace Northwind.Api.Tests
             response.EnsureSuccessStatusCode();
             var employees = await response.Content.ReadFromJsonAsync<List<EmployeesController.EmployeeDto>>();
             Assert.NotNull(employees);
-            Assert.True(employees.Count >= 0);
+            Assert.True(employees.Count > 0, "Expected at least one employee row returned.");
         }
 
         [Fact]

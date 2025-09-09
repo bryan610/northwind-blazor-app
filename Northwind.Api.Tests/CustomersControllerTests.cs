@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using Xunit;
 using Northwind.Api;
 using Northwind.Api.Controllers;
+using Northwind.Shared;
 
 namespace Northwind.Api.Tests
 {
@@ -25,7 +26,7 @@ namespace Northwind.Api.Tests
             response.EnsureSuccessStatusCode();
             var customers = await response.Content.ReadFromJsonAsync<List<CustomerDto>>();
             Assert.NotNull(customers);
-            Assert.True(customers.Count >= 0);
+            Assert.True(customers.Count > 0, "Expected at least one customer row returned.");
         }
 
         [Fact]

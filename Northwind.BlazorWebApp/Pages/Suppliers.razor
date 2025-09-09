@@ -1,0 +1,262 @@
+
+@page "/suppliers"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode RenderMode.InteractiveServer
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components
+@inject HttpClient Http
+
+<h1>Suppliers</h1>
+
+<button class="btn btn-primary mb-2" @onclick="ShowCreateForm">Add Supplier</button>
+
+@if (isLoading)
+{
+	<p>Loading...</p>
+}
+else if (suppliers == null)
+{
+	<p>No suppliers found.</p>
+}
+else
+{
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>SupplierID</th>
+				<th>CompanyName</th>
+				<th>ContactName</th>
+				<th>ContactTitle</th>
+				<th>City</th>
+				<th>Country</th>
+				<th>Phone</th>
+				<th>Fax</th>
+				<th>HomePage</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var s in suppliers)
+			{
+				<tr>
+					<td>@s.SupplierID</td>
+					<td>@s.CompanyName</td>
+					<td>@s.ContactName</td>
+					<td>@s.ContactTitle</td>
+					<td>@s.City</td>
+					<td>@s.Country</td>
+					<td>@s.Phone</td>
+					<td>@s.Fax</td>
+					<td>@s.HomePage</td>
+					<td>
+						<button class="btn btn-sm btn-info" @onclick="() => ShowEditForm(s)">Edit</button>
+						<button class="btn btn-sm btn-danger" @onclick="() => DeleteSupplier(s.SupplierID)">Delete</button>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+<div class="modal fade @(showForm ? "show d-block" : "")" tabindex="-1" role="dialog" style="background:rgba(0,0,0,0.5);" aria-modal="true" aria-hidden="@(showForm ? "false" : "true")">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">@(isEdit ? "Edit Supplier" : "Add Supplier")</h5>
+				<button type="button" class="btn-close" aria-label="Close" @onclick="HideForm"></button>
+			</div>
+			<div class="modal-body">
+				<EditForm Model="formSupplier" OnValidSubmit="HandleValidSubmit">
+					<DataAnnotationsValidator />
+					<ValidationSummary />
+					@if (!string.IsNullOrEmpty(errorMessage))
+					{
+						<div class="alert alert-danger">@errorMessage</div>
+					}
+					<div class="mb-2">
+						<label>Company Name</label>
+						<InputText class="form-control" @bind-value="formSupplier.CompanyName" />
+						@if (companyNameError != null)
+						{
+							<div class="text-danger">@companyNameError</div>
+						}
+					</div>
+					<div class="mb-2">
+						<label>Contact Name</label>
+						<InputText class="form-control" @bind-value="formSupplier.ContactName" />
+					</div>
+					<div class="mb-2">
+						<label>Contact Title</label>
+						<InputText class="form-control" @bind-value="formSupplier.ContactTitle" />
+					</div>
+					<div class="mb-2">
+						<label>Address</label>
+						<InputText class="form-control" @bind-value="formSupplier.Address" />
+					</div>
+					<div class="mb-2">
+						<label>City</label>
+						<InputText class="form-control" @bind-value="formSupplier.City" />
+					</div>
+					<div class="mb-2">
+						<label>Region</label>
+						<InputText class="form-control" @bind-value="formSupplier.Region" />
+					</div>
+					<div class="mb-2">
+						<label>PostalCode</label>
+						<InputText class="form-control" @bind-value="formSupplier.PostalCode" />
+					</div>
+					<div class="mb-2">
+						<label>Country</label>
+						<InputText class="form-control" @bind-value="formSupplier.Country" />
+					</div>
+					<div class="mb-2">
+						<label>Phone</label>
+						<InputText class="form-control" @bind-value="formSupplier.Phone" />
+					</div>
+					<div class="mb-2">
+						<label>Fax</label>
+						<InputText class="form-control" @bind-value="formSupplier.Fax" />
+					</div>
+					<div class="mb-2">
+						<label>HomePage</label>
+						<InputText class="form-control" @bind-value="formSupplier.HomePage" />
+					</div>
+					<button class="btn btn-success" type="submit">Save</button>
+					<button class="btn btn-secondary ms-2" type="button" @onclick="HideForm">Cancel</button>
+				</EditForm>
+			</div>
+		</div>
+	</div>
+</div>
+
+@code {
+	public class SupplierDto
+	{
+		public int SupplierID { get; set; }
+		public string? CompanyName { get; set; }
+		public string? ContactName { get; set; }
+		public string? ContactTitle { get; set; }
+		public string? Address { get; set; }
+		public string? City { get; set; }
+		public string? Region { get; set; }
+		public string? PostalCode { get; set; }
+		public string? Country { get; set; }
+		public string? Phone { get; set; }
+		public string? Fax { get; set; }
+		public string? HomePage { get; set; }
+	}
+
+	private List<SupplierDto>? suppliers;
+	private bool isLoading = true;
+	private bool showForm = false;
+	private bool isEdit = false;
+	private SupplierDto formSupplier = new();
+	private string? errorMessage;
+	private string? companyNameError;
+
+	protected override async Task OnInitializedAsync()
+	{
+		await LoadSuppliers();
+	}
+
+	private async Task LoadSuppliers()
+	{
+		isLoading = true;
+		suppliers = await Http.GetFromJsonAsync<List<SupplierDto>>("/api/suppliers");
+		isLoading = false;
+	}
+
+	private void ShowCreateForm()
+	{
+		formSupplier = new SupplierDto();
+		isEdit = false;
+		showForm = true;
+	}
+
+	private void ShowEditForm(SupplierDto supplier)
+	{
+		formSupplier = new SupplierDto
+		{
+			SupplierID = supplier.SupplierID,
+			CompanyName = supplier.CompanyName,
+			ContactName = supplier.ContactName,
+			ContactTitle = supplier.ContactTitle,
+			Address = supplier.Address,
+			City = supplier.City,
+			Region = supplier.Region,
+			PostalCode = supplier.PostalCode,
+			Country = supplier.Country,
+			Phone = supplier.Phone,
+			Fax = supplier.Fax,
+			HomePage = supplier.HomePage
+		};
+		isEdit = true;
+		showForm = true;
+	}
+
+	private void HideForm()
+	{
+		showForm = false;
+	}
+
+	private async Task HandleValidSubmit()
+	{
+		errorMessage = null;
+		companyNameError = null;
+		if (string.IsNullOrWhiteSpace(formSupplier.CompanyName))
+		{
+			companyNameError = "Company Name is required.";
+			return;
+		}
+		try
+		{
+			if (isEdit)
+			{
+				var response = await Http.PutAsJsonAsync($"/api/suppliers/{formSupplier.SupplierID}", formSupplier);
+				if (!response.IsSuccessStatusCode)
+				{
+					errorMessage = $"Failed to update supplier: {response.ReasonPhrase}";
+					return;
+				}
+			}
+			else
+			{
+				var response = await Http.PostAsJsonAsync("/api/suppliers", formSupplier);
+				if (!response.IsSuccessStatusCode)
+				{
+					errorMessage = $"Failed to add supplier: {response.ReasonPhrase}";
+					return;
+				}
+			}
+			showForm = false;
+			await LoadSuppliers();
+			StateHasChanged();
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Error: {ex.Message}";
+		}
+	}
+
+	private async Task DeleteSupplier(int id)
+	{
+		errorMessage = null;
+		try
+		{
+			var response = await Http.DeleteAsync($"/api/suppliers/{id}");
+			if (!response.IsSuccessStatusCode)
+			{
+				errorMessage = $"Failed to delete supplier: {response.ReasonPhrase}";
+				return;
+			}
+			await LoadSuppliers();
+			StateHasChanged();
+			showForm = false;
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Error: {ex.Message}";
+		}
+	}
+}

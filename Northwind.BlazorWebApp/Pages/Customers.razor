@@ -1,0 +1,276 @@
+@page "/customers"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode RenderMode.InteractiveServer
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components
+@inject HttpClient Http
+
+
+
+<h1>Customers</h1>
+
+<button class="btn btn-primary mb-2" @onclick="ShowCreateForm">Add Customer</button>
+
+
+@if (isLoading)
+{
+	<p>Loading...</p>
+}
+else if (customers == null)
+{
+	<p>No customers found.</p>
+}
+else
+{
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>CustomerID</th>
+				<th>CompanyName</th>
+				<th>ContactName</th>
+				<th>City</th>
+				<th>Country</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var c in customers)
+			{
+				<tr>
+					<td>@c.CustomerID</td>
+					<td>@c.CompanyName</td>
+					<td>@c.ContactName</td>
+					<td>@c.City</td>
+					<td>@c.Country</td>
+					<td>
+						<button class="btn btn-sm btn-info" @onclick="() => ShowEditForm(c)">Edit</button>
+						<button class="btn btn-sm btn-danger" @onclick="() => DeleteCustomer(c.CustomerID)">Delete</button>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+
+<div class="modal fade @(showForm ? "show d-block" : "")" tabindex="-1" role="dialog" style="background:rgba(0,0,0,0.5);" aria-modal="true" aria-hidden="@(showForm ? "false" : "true")">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">@(isEdit ? "Edit Customer" : "Add Customer")</h5>
+				<button type="button" class="btn-close" aria-label="Close" @onclick="HideForm"></button>
+			</div>
+			<div class="modal-body">
+
+				<EditForm Model="formCustomer" OnValidSubmit="HandleValidSubmit">
+					<DataAnnotationsValidator />
+					<ValidationSummary />
+					@if (!string.IsNullOrEmpty(errorMessage))
+					{
+						<div class="alert alert-danger">@errorMessage</div>
+					}
+					<div class="mb-2">
+						<label>CustomerID</label>
+						<InputText class="form-control" @bind-value="formCustomer.CustomerID" />
+						@if (customerIdError != null)
+						{
+							<div class="text-danger">@customerIdError</div>
+						}
+					</div>
+					<div class="mb-2">
+						<label>CompanyName</label>
+						<InputText class="form-control" @bind-value="formCustomer.CompanyName" />
+					</div>
+					<div class="mb-2">
+						<label>ContactName</label>
+						<InputText class="form-control" @bind-value="formCustomer.ContactName" />
+					</div>
+					<div class="mb-2">
+						<label>ContactTitle</label>
+						<InputText class="form-control" @bind-value="formCustomer.ContactTitle" />
+					</div>
+					<div class="mb-2">
+						<label>Address</label>
+						<InputText class="form-control" @bind-value="formCustomer.Address" />
+					</div>
+					<div class="mb-2">
+						<label>City</label>
+						<InputText class="form-control" @bind-value="formCustomer.City" />
+					</div>
+					<div class="mb-2">
+						<label>Region</label>
+						<InputText class="form-control" @bind-value="formCustomer.Region" />
+					</div>
+					<div class="mb-2">
+						<label>PostalCode</label>
+						<InputText class="form-control" @bind-value="formCustomer.PostalCode" />
+					</div>
+					<div class="mb-2">
+						<label>Country</label>
+						<InputText class="form-control" @bind-value="formCustomer.Country" />
+					</div>
+					<div class="mb-2">
+						<label>Phone</label>
+						<InputText class="form-control" @bind-value="formCustomer.Phone" />
+					</div>
+					<div class="mb-2">
+						<label>Fax</label>
+						<InputText class="form-control" @bind-value="formCustomer.Fax" />
+					</div>
+					<button class="btn btn-success" type="submit">Save</button>
+					<button class="btn btn-secondary ms-2" type="button" @onclick="HideForm">Cancel</button>
+				</EditForm>
+			</div>
+		</div>
+	</div>
+</div>
+
+@code {
+	private List<CustomerDto>? customers;
+	private bool isLoading = true;
+	private bool showForm = false;
+	private bool isEdit = false;
+	private CustomerDto formCustomer = new();
+	private string? errorMessage;
+	private string? customerIdError;
+
+
+	   protected override async Task OnInitializedAsync()
+	   {
+		   await LoadCustomers();
+	   }
+
+	   private async Task LoadCustomers()
+	   {
+		   isLoading = true;
+		   customers = await Http.GetFromJsonAsync<List<CustomerDto>>("/api/customers");
+		   isLoading = false;
+	   }
+
+	   private void ShowCreateForm()
+	   {
+		   formCustomer = new CustomerDto();
+		   isEdit = false;
+		   showForm = true;
+	   }
+
+	   private void ShowEditForm(CustomerDto customer)
+	   {
+		   formCustomer = new CustomerDto
+		   {
+			   CustomerID = customer.CustomerID,
+			   CompanyName = customer.CompanyName,
+			   ContactName = customer.ContactName,
+			   ContactTitle = customer.ContactTitle,
+			   Address = customer.Address,
+			   City = customer.City,
+			   Region = customer.Region,
+			   PostalCode = customer.PostalCode,
+			   Country = customer.Country,
+			   Phone = customer.Phone,
+			   Fax = customer.Fax
+		   };
+		   isEdit = true;
+		   showForm = true;
+	   }
+
+	   private void HideForm()
+	   {
+		   showForm = false;
+	   }
+
+	private async Task HandleValidSubmit()
+	{
+		errorMessage = null;
+		customerIdError = null;
+		if (!isEdit)
+		{
+			// Add validation for CustomerID
+			if (string.IsNullOrWhiteSpace(formCustomer.CustomerID))
+			{
+				customerIdError = "CustomerID is required.";
+				return;
+			}
+			if (formCustomer.CustomerID.Length != 5)
+			{
+				customerIdError = "CustomerID must be exactly 5 characters.";
+				return;
+			}
+			if (customers != null && customers.Any(c => c.CustomerID == formCustomer.CustomerID))
+			{
+				customerIdError = "CustomerID must be unique.";
+				return;
+			}
+		}
+		try
+		{
+			if (isEdit)
+			{
+				var response = await Http.PutAsJsonAsync($"/api/customers/{formCustomer.CustomerID}", formCustomer);
+				if (!response.IsSuccessStatusCode)
+				{
+					errorMessage = $"Failed to update customer: {response.ReasonPhrase}";
+					return;
+				}
+			}
+			else
+			{
+				var response = await Http.PostAsJsonAsync("/api/customers", formCustomer);
+				if (!response.IsSuccessStatusCode)
+				{
+					errorMessage = $"Failed to add customer: {response.ReasonPhrase}";
+					return;
+				}
+			}
+			showForm = false;
+			await LoadCustomers();
+			StateHasChanged();
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Error: {ex.Message}";
+		}
+	}
+
+	private async Task DeleteCustomer(string? id)
+	{
+		errorMessage = null;
+		if (string.IsNullOrWhiteSpace(id))
+		{
+			errorMessage = "CustomerID is required for delete.";
+			return;
+		}
+		try
+		{
+			var response = await Http.DeleteAsync($"/api/customers/{id}");
+			if (!response.IsSuccessStatusCode)
+			{
+				errorMessage = $"Failed to delete customer: {response.ReasonPhrase}";
+				return;
+			}
+			await LoadCustomers();
+			StateHasChanged();
+			showForm = false;
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Error: {ex.Message}";
+		}
+	}
+
+	public class CustomerDto
+	{
+		public string? CustomerID { get; set; }
+		public string? CompanyName { get; set; }
+		public string? ContactName { get; set; }
+		public string? ContactTitle { get; set; }
+		public string? Address { get; set; }
+		public string? City { get; set; }
+		public string? Region { get; set; }
+		public string? PostalCode { get; set; }
+		public string? Country { get; set; }
+		public string? Phone { get; set; }
+		public string? Fax { get; set; }
+	}
+}

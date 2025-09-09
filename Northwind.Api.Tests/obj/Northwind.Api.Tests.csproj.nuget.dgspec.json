@@ -35,6 +35,9 @@
             "projectReferences": {
               "C:\\bu\\bryan\\TempCode\\NorthwindBlazorApp\\Northwind.Api\\Northwind.Api.csproj": {
                 "projectPath": "C:\\bu\\bryan\\TempCode\\NorthwindBlazorApp\\Northwind.Api\\Northwind.Api.csproj"
+              },
+              "C:\\bu\\bryan\\TempCode\\NorthwindBlazorApp\\Northwind.Shared\\Northwind.Shared.csproj": {
+                "projectPath": "C:\\bu\\bryan\\TempCode\\NorthwindBlazorApp\\Northwind.Shared\\Northwind.Shared.csproj"
               }
             }
           }

@@ -1,0 +1,239 @@
+
+@page "/products"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode RenderMode.InteractiveServer
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components
+@inject HttpClient Http
+@using Northwind.Shared
+
+<h1>Products</h1>
+
+<button class="btn btn-primary mb-2" @onclick="ShowCreateForm">Add Product</button>
+
+@if (isLoading)
+{
+	<p>Loading...</p>
+}
+else if (products == null)
+{
+	<p>No products found.</p>
+}
+else
+{
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>ProductID</th>
+				<th>ProductName</th>
+				<th>SupplierID</th>
+				<th>CategoryID</th>
+				<th>QuantityPerUnit</th>
+				<th>UnitPrice</th>
+				<th>UnitsInStock</th>
+				<th>UnitsOnOrder</th>
+				<th>ReorderLevel</th>
+				<th>Discontinued</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var p in products)
+			{
+				<tr>
+					<td>@p.ProductID</td>
+					<td>@p.ProductName</td>
+					<td>@p.SupplierID</td>
+					<td>@p.CategoryID</td>
+					<td>@p.QuantityPerUnit</td>
+					<td>@p.UnitPrice</td>
+					<td>@p.UnitsInStock</td>
+					<td>@p.UnitsOnOrder</td>
+					<td>@p.ReorderLevel</td>
+					<td>@(p.Discontinued ? "Yes" : "No")</td>
+					<td>
+						<button class="btn btn-sm btn-info" @onclick="() => ShowEditForm(p)">Edit</button>
+						<button class="btn btn-sm btn-danger" @onclick="() => DeleteProduct(p.ProductID)">Delete</button>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+<div class="modal fade @(showForm ? "show d-block" : "")" tabindex="-1" role="dialog" style="background:rgba(0,0,0,0.5);" aria-modal="true" aria-hidden="@(showForm ? "false" : "true")">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">@(isEdit ? "Edit Product" : "Add Product")</h5>
+				<button type="button" class="btn-close" aria-label="Close" @onclick="HideForm"></button>
+			</div>
+			<div class="modal-body">
+				<EditForm Model="formProduct" OnValidSubmit="HandleValidSubmit">
+					<DataAnnotationsValidator />
+					<ValidationSummary />
+					@if (!string.IsNullOrEmpty(errorMessage))
+					{
+						<div class="alert alert-danger">@errorMessage</div>
+					}
+					<div class="mb-2">
+						<label>Product Name</label>
+						<InputText class="form-control" @bind-value="formProduct.ProductName" />
+						@if (productNameError != null)
+						{
+							<div class="text-danger">@productNameError</div>
+						}
+					</div>
+					<div class="mb-2">
+						<label>SupplierID</label>
+						<InputNumber class="form-control" @bind-Value="formProduct.SupplierID" />
+					</div>
+					<div class="mb-2">
+						<label>CategoryID</label>
+						<InputNumber class="form-control" @bind-Value="formProduct.CategoryID" />
+					</div>
+					<div class="mb-2">
+						<label>QuantityPerUnit</label>
+						<InputText class="form-control" @bind-value="formProduct.QuantityPerUnit" />
+					</div>
+					<div class="mb-2">
+						<label>UnitPrice</label>
+						<InputNumber class="form-control" @bind-Value="formProduct.UnitPrice" />
+					</div>
+					<div class="mb-2">
+						<label>UnitsInStock</label>
+						<InputNumber class="form-control" @bind-Value="formProduct.UnitsInStock" />
+					</div>
+					<div class="mb-2">
+						<label>UnitsOnOrder</label>
+						<InputNumber class="form-control" @bind-Value="formProduct.UnitsOnOrder" />
+					</div>
+					<div class="mb-2">
+						<label>ReorderLevel</label>
+						<InputNumber class="form-control" @bind-Value="formProduct.ReorderLevel" />
+					</div>
+					<div class="mb-2">
+						<label>Discontinued</label>
+						<InputCheckbox class="form-check-input" @bind-Value="formProduct.Discontinued" />
+					</div>
+					<button class="btn btn-success" type="submit">Save</button>
+					<button class="btn btn-secondary ms-2" type="button" @onclick="HideForm">Cancel</button>
+				</EditForm>
+			</div>
+		</div>
+	</div>
+</div>
+
+@code {
+	private List<ProductDto>? products;
+	private bool isLoading = true;
+	private bool showForm = false;
+	private bool isEdit = false;
+	private ProductDto formProduct = new();
+	private string? errorMessage;
+	private string? productNameError;
+
+	protected override async Task OnInitializedAsync()
+	{
+		await LoadProducts();
+	}
+
+	private async Task LoadProducts()
+	{
+		isLoading = true;
+		products = await Http.GetFromJsonAsync<List<ProductDto>>("/api/products");
+		isLoading = false;
+	}
+
+	private void ShowCreateForm()
+	{
+		formProduct = new ProductDto();
+		isEdit = false;
+		showForm = true;
+	}
+
+	private void ShowEditForm(ProductDto product)
+	{
+		formProduct = new ProductDto
+		{
+			ProductID = product.ProductID,
+			ProductName = product.ProductName,
+			SupplierID = product.SupplierID,
+			CategoryID = product.CategoryID,
+			QuantityPerUnit = product.QuantityPerUnit,
+			UnitPrice = product.UnitPrice,
+			UnitsInStock = product.UnitsInStock,
+			UnitsOnOrder = product.UnitsOnOrder,
+			ReorderLevel = product.ReorderLevel,
+			Discontinued = product.Discontinued
+		};
+		isEdit = true;
+		showForm = true;
+	}
+
+	private void HideForm()
+	{
+		showForm = false;
+	}
+
+	private async Task HandleValidSubmit()
+	{
+		errorMessage = null;
+		productNameError = null;
+		if (string.IsNullOrWhiteSpace(formProduct.ProductName))
+		{
+			productNameError = "Product Name is required.";
+			return;
+		}
+		try
+		{
+			if (isEdit)
+			{
+				var response = await Http.PutAsJsonAsync($"/api/products/{formProduct.ProductID}", formProduct);
+				if (!response.IsSuccessStatusCode)
+				{
+					errorMessage = $"Failed to update product: {response.ReasonPhrase}";
+					return;
+				}
+			}
+			else
+			{
+				var response = await Http.PostAsJsonAsync("/api/products", formProduct);
+				if (!response.IsSuccessStatusCode)
+				{
+					errorMessage = $"Failed to add product: {response.ReasonPhrase}";
+					return;
+				}
+			}
+			showForm = false;
+			await LoadProducts();
+			StateHasChanged();
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Error: {ex.Message}";
+		}
+	}
+
+	private async Task DeleteProduct(int id)
+	{
+		errorMessage = null;
+		try
+		{
+			var response = await Http.DeleteAsync($"/api/products/{id}");
+			if (!response.IsSuccessStatusCode)
+			{
+				errorMessage = $"Failed to delete product: {response.ReasonPhrase}";
+				return;
+			}
+			await LoadProducts();
+			StateHasChanged();
+			showForm = false;
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Error: {ex.Message}";
+		}
+	}
+}

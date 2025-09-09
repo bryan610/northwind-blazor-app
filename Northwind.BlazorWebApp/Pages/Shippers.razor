@@ -1,0 +1,196 @@
+
+@page "/shippers"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode RenderMode.InteractiveServer
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components
+@inject HttpClient Http
+
+<h1>Shippers</h1>
+
+<button class="btn btn-primary mb-2" @onclick="ShowCreateForm">Add Shipper</button>
+
+@if (isLoading)
+{
+	<p>Loading...</p>
+}
+else if (shippers == null)
+{
+	<p>No shippers found.</p>
+}
+else
+{
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>ShipperID</th>
+				<th>CompanyName</th>
+				<th>Phone</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var s in shippers)
+			{
+				<tr>
+					<td>@s.ShipperID</td>
+					<td>@s.CompanyName</td>
+					<td>@s.Phone</td>
+					<td>
+						<button class="btn btn-sm btn-info" @onclick="() => ShowEditForm(s)">Edit</button>
+						<button class="btn btn-sm btn-danger" @onclick="() => DeleteShipper(s.ShipperID)">Delete</button>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+<div class="modal fade @(showForm ? "show d-block" : "")" tabindex="-1" role="dialog" style="background:rgba(0,0,0,0.5);" aria-modal="true" aria-hidden="@(showForm ? "false" : "true")">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">@(isEdit ? "Edit Shipper" : "Add Shipper")</h5>
+				<button type="button" class="btn-close" aria-label="Close" @onclick="HideForm"></button>
+			</div>
+			<div class="modal-body">
+				<EditForm Model="formShipper" OnValidSubmit="HandleValidSubmit">
+					<DataAnnotationsValidator />
+					<ValidationSummary />
+					@if (!string.IsNullOrEmpty(errorMessage))
+					{
+						<div class="alert alert-danger">@errorMessage</div>
+					}
+					<div class="mb-2">
+						<label>Company Name</label>
+						<InputText class="form-control" @bind-value="formShipper.CompanyName" />
+						@if (companyNameError != null)
+						{
+							<div class="text-danger">@companyNameError</div>
+						}
+					</div>
+					<div class="mb-2">
+						<label>Phone</label>
+						<InputText class="form-control" @bind-value="formShipper.Phone" />
+					</div>
+					<button class="btn btn-success" type="submit">Save</button>
+					<button class="btn btn-secondary ms-2" type="button" @onclick="HideForm">Cancel</button>
+				</EditForm>
+			</div>
+		</div>
+	</div>
+</div>
+
+@code {
+	public class ShipperDto
+	{
+		public int ShipperID { get; set; }
+		public string? CompanyName { get; set; }
+		public string? Phone { get; set; }
+	}
+
+	private List<ShipperDto>? shippers;
+	private bool isLoading = true;
+	private bool showForm = false;
+	private bool isEdit = false;
+	private ShipperDto formShipper = new();
+	private string? errorMessage;
+	private string? companyNameError;
+
+	protected override async Task OnInitializedAsync()
+	{
+		await LoadShippers();
+	}
+
+	private async Task LoadShippers()
+	{
+		isLoading = true;
+		shippers = await Http.GetFromJsonAsync<List<ShipperDto>>("/api/shippers");
+		isLoading = false;
+	}
+
+	private void ShowCreateForm()
+	{
+		formShipper = new ShipperDto();
+		isEdit = false;
+		showForm = true;
+	}
+
+	private void ShowEditForm(ShipperDto shipper)
+	{
+		formShipper = new ShipperDto
+		{
+			ShipperID = shipper.ShipperID,
+			CompanyName = shipper.CompanyName,
+			Phone = shipper.Phone
+		};
+		isEdit = true;
+		showForm = true;
+	}
+
+	private void HideForm()
+	{
+		showForm = false;
+	}
+
+	private async Task HandleValidSubmit()
+	{
+		errorMessage = null;
+		companyNameError = null;
+		if (string.IsNullOrWhiteSpace(formShipper.CompanyName))
+		{
+			companyNameError = "Company Name is required.";
+			return;
+		}
+		try
+		{
+			if (isEdit)
+			{
+				var response = await Http.PutAsJsonAsync($"/api/shippers/{formShipper.ShipperID}", formShipper);
+				if (!response.IsSuccessStatusCode)
+				{
+					errorMessage = $"Failed to update shipper: {response.ReasonPhrase}";
+					return;
+				}
+			}
+			else
+			{
+				var response = await Http.PostAsJsonAsync("/api/shippers", formShipper);
+				if (!response.IsSuccessStatusCode)
+				{
+					errorMessage = $"Failed to add shipper: {response.ReasonPhrase}";
+					return;
+				}
+			}
+			showForm = false;
+			await LoadShippers();
+			StateHasChanged();
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Error: {ex.Message}";
+		}
+	}
+
+	private async Task DeleteShipper(int id)
+	{
+		errorMessage = null;
+		try
+		{
+			var response = await Http.DeleteAsync($"/api/shippers/{id}");
+			if (!response.IsSuccessStatusCode)
+			{
+				errorMessage = $"Failed to delete shipper: {response.ReasonPhrase}";
+				return;
+			}
+			await LoadShippers();
+			StateHasChanged();
+			showForm = false;
+		}
+		catch (Exception ex)
+		{
+			errorMessage = $"Error: {ex.Message}";
+		}
+	}
+}

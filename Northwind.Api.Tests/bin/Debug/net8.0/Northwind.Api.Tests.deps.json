@@ -39,6 +39,7 @@
           "Microsoft.AspNetCore.Mvc.Testing": "8.0.4",
           "Microsoft.NET.Test.Sdk": "17.14.1",
           "Northwind.Api": "1.0.0",
+          "Northwind.Shared": "1.0.0",
           "coverlet.collector": "6.0.0",
           "xunit": "2.5.0",
           "xunit.runner.visualstudio": "2.5.0",

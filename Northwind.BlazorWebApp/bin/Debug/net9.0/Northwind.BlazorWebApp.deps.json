@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "Northwind.BlazorWebApp/1.0.0": {
+        "dependencies": {
+          "Northwind.Shared": "1.0.0"
+        },
+        "runtime": {
+          "Northwind.BlazorWebApp.dll": {}
+        }
+      },
+      "Northwind.Shared/1.0.0": {
+        "runtime": {
+          "Northwind.Shared.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Northwind.BlazorWebApp/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Northwind.Shared/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

@@ -170,3 +170,4 @@ C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api\obj\Debug\net8.0\refint\No
 C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api\obj\Debug\net8.0\Northwind.Api.pdb
 C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api\obj\Debug\net8.0\Northwind.Api.genruntimeconfig.cache
 C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api\obj\Debug\net8.0\ref\Northwind.Api.dll
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api\obj\Debug\net8.0\Northwind.Api.sourcelink.json

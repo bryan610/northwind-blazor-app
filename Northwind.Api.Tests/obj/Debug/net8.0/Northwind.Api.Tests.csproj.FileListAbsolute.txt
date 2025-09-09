@@ -459,3 +459,4 @@ C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api.Tests\obj\Debug\net8.0\ref
 C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api.Tests\obj\Debug\net8.0\Northwind.Api.Tests.pdb
 C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api.Tests\obj\Debug\net8.0\Northwind.Api.Tests.genruntimeconfig.cache
 C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api.Tests\obj\Debug\net8.0\ref\Northwind.Api.Tests.dll
+C:\bu\bryan\TempCode\NorthwindBlazorApp\Northwind.Api.Tests\obj\Debug\net8.0\Northwind.Api.Tests.sourcelink.json
